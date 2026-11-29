@@ -99,7 +99,7 @@
                             <tr>
                                 <td class="product-name"><?= esc($product['product_name']) ?></td>
                                 <td><?= esc($product['category']) ?></td>
-                                <td>$<?= number_format((float) $product['unit_price'], 2) ?></td>
+                                <td>₱ <?= number_format((float) $product['unit_price'], 2) ?></td>
                                 <td><span class="stock-pill<?= (int) $product['stock_quantity'] < 10 ? ' low' : '' ?>"><?= esc($product['stock_quantity']) ?> units</span></td>
                                 <?php if ($isOwnerLoggedIn): ?>
                                     <td>
