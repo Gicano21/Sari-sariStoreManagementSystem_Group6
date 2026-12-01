@@ -2,20 +2,37 @@
 
 namespace App\Database\Seeds;
 
+use App\Models\UserModel;
 use CodeIgniter\Database\Seeder;
+use RuntimeException;
 
 class InitialData extends Seeder
 {
     public function run(): void
     {
-        $this->seedData('store_owners', [
-            [
+        $users = new UserModel();
+        $owner = $users->findByCredentials(['username' => 'owner1']);
+
+        if ($owner === null) {
+            $owner = $users->createNewUser([
                 'username' => 'owner1',
-                'password' => password_hash('password1', PASSWORD_DEFAULT),
                 'name' => 'Owner One',
                 'email' => 'owner1@example.com',
-            ],
-        ]);
+                'password' => 'password1',
+            ]);
+            $users->save($owner);
+            $owner = $users->findById((int) $users->getInsertID());
+        }
+
+        if ($owner === null) {
+            throw new RuntimeException('Unable to load the seeded store owner account.');
+        }
+
+        $owner->activate();
+
+        if (! $owner->inGroup('owner')) {
+            $owner->addGroup('owner');
+        }
 
         $this->seedData('products', [
             [
@@ -40,25 +57,10 @@ class InitialData extends Seeder
 
         $this->seedData('sales', [
             [
-                'owner_id' => 1,
                 'sale_datetime' => date('Y-m-d H:i:s'),
             ],
             [
-                'owner_id' => 1,
                 'sale_datetime' => date('Y-m-d H:i:s', strtotime('-1 day')),
-            ],
-        ]);
-
-        $this->seedData('payments', [
-            [
-                'sale_id' => 1,
-                'payment_method' => 'Cash',
-                'amount_paid' => 5.99,
-            ],
-            [
-                'sale_id' => 2,
-                'payment_method' => 'Credit Card',
-                'amount_paid' => 2.49,
             ],
         ]);
 

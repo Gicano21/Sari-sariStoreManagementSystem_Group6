@@ -9,5 +9,5 @@ class SaleModel extends Model
     protected $table = 'sales';
     protected $primaryKey = 'sale_id';
     protected $returnType = 'array';
-    protected $allowedFields = ['owner_id', 'counter_user_id', 'sale_datetime'];
+    protected $allowedFields = ['counter_user_id', 'sale_datetime'];
 }

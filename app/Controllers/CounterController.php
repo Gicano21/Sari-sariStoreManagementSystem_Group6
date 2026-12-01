@@ -108,9 +108,7 @@ class CounterController extends BaseController
         $db = Database::connect();
         $db->transStart();
 
-        $ownerId = (int) ($db->table('store_owners')->select('owner_id')->orderBy('owner_id', 'ASC')->get()->getRowArray()['owner_id'] ?? 1);
         $saleId = (new SaleModel())->insert([
-            'owner_id' => $ownerId,
             'counter_user_id' => (int) auth()->id(),
             'sale_datetime' => date('Y-m-d H:i:s'),
         ], true);

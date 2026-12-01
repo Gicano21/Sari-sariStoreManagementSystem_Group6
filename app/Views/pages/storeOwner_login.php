@@ -17,7 +17,9 @@
             <p class="alert alert-danger auth-alert" role="alert"><?= esc(session()->getFlashdata('error')) ?></p>
         <?php endif ?>
 
-        <form action="<?= site_url('storeOwner/login') ?>" method="post">
+        <p id="login-lockout-countdown" class="alert alert-danger auth-alert" role="status" aria-live="polite" hidden></p>
+
+        <form action="<?= site_url('storeOwner/login') ?>" method="post" data-lockout-remaining="<?= esc($lockoutRemaining ?? 0) ?>">
             <?= csrf_field() ?>
             <div class="mb-3">
                 <label for="username">Username</label>
@@ -31,9 +33,10 @@
                 <input id="remember" name="remember" type="checkbox" value="1" <?= old('remember') ? 'checked' : '' ?>>
                 <label for="remember">Remember me</label>
             </div>
-            <button class="btn btn-primary w-100 auth-submit" type="submit">Sign in</button>
+            <button class="btn btn-primary w-100 auth-submit" type="submit" <?= ($lockoutRemaining ?? 0) > 0 ? 'disabled' : '' ?>>Sign in</button>
         </form>
     </main>
     <script src="<?= base_url('js/password-visibility.js') ?>" defer></script>
+    <script src="<?= base_url('js/login-lockout.js') ?>" defer></script>
 </body>
 </html>

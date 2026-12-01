@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Models\StoreOwnerModel;
+use App\Libraries\LoginAttemptLimiter;
 use App\Models\UserModel;
 use CodeIgniter\Shield\Exceptions\ValidationException;
 
@@ -15,7 +15,12 @@ class StoreOwnerController extends BaseController
         }
 
         if ($this->request->getGet('mode') === 'signin') {
-            return view('pages/storeOwner_login');
+            $lockoutRemaining = (new LoginAttemptLimiter(service('cache')))
+                ->remainingLockTime((string) old('username'));
+
+            return view('pages/storeOwner_login', [
+                'lockoutRemaining' => $lockoutRemaining,
+            ]);
         }
 
         return view('pages/storeOwner_access');
@@ -32,8 +37,16 @@ class StoreOwnerController extends BaseController
 
     public function authenticate()
     {
+        $username = trim((string) $this->request->getPost('username'));
+        $limiter = new LoginAttemptLimiter(service('cache'));
+        $remainingLockTime = $limiter->remainingLockTime($username);
+
+        if ($remainingLockTime > 0) {
+            return redirect()->back()->withInput()->with('error', 'Too many failed sign-in attempts.');
+        }
+
         $credentials = [
-            'username' => trim((string) $this->request->getPost('username')),
+            'username' => $username,
             'password' => (string) $this->request->getPost('password'),
         ];
 
@@ -41,8 +54,16 @@ class StoreOwnerController extends BaseController
         $result = auth('session')->getAuthenticator()->remember($remember)->attempt($credentials);
 
         if (! $result->isOK()) {
+            $remainingLockTime = $limiter->recordFailure($username);
+
+            if ($remainingLockTime > 0) {
+                return redirect()->back()->withInput()->with('error', 'Too many failed sign-in attempts.');
+            }
+
             return redirect()->back()->withInput()->with('error', 'Invalid username or password');
         }
+
+        $limiter->clear($username);
 
         if (auth()->user()?->inGroup('counter')) {
             return redirect()->to('/counter');
@@ -109,14 +130,6 @@ class StoreOwnerController extends BaseController
         $user->addGroup('owner');
         $user->activate();
         auth('session')->getAuthenticator()->login($user);
-
-        $ownerModel = new StoreOwnerModel();
-        $ownerModel->insert([
-            'name' => trim((string) $this->request->getPost('name')),
-            'username' => $username,
-            'email' => $email,
-            'password' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
-        ]);
 
         return redirect()->to('/dashboard')->with('success', 'Account created and signed in successfully.');
     }

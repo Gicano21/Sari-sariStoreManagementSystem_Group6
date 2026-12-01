@@ -17,6 +17,8 @@ Things you should know:
 
 [checked] Design feature, all pages responsive to any devices.
 [checked] Make the design Neobrutalism but still emphasize it's a store so half-half
+
+[checked] Security feature, lock 30 seconds after 5 failed logins, then allow 3 tries after each cooldown.
  
 ## Suggestions
 - [checked] Add daily counter sales reports so the owner can review staff activity.
