@@ -2,8 +2,9 @@
 
 namespace App\Controllers;
 
+use App\Models\StoreOwnerModel;
+use App\Models\UserModel;
 use CodeIgniter\Shield\Exceptions\ValidationException;
-use CodeIgniter\Shield\Models\UserModel;
 
 class StoreOwnerController extends BaseController
 {
@@ -36,10 +37,15 @@ class StoreOwnerController extends BaseController
             'password' => (string) $this->request->getPost('password'),
         ];
 
-        $result = auth('session')->getAuthenticator()->attempt($credentials);
+        $remember = (bool) $this->request->getPost('remember');
+        $result = auth('session')->getAuthenticator()->remember($remember)->attempt($credentials);
 
         if (! $result->isOK()) {
             return redirect()->back()->withInput()->with('error', 'Invalid username or password');
+        }
+
+        if (auth()->user()?->inGroup('counter')) {
+            return redirect()->to('/counter');
         }
 
         return redirect()->to('/dashboard');
@@ -81,6 +87,7 @@ class StoreOwnerController extends BaseController
 
         $user = $users->createNewUser([
             'username' => $username,
+            'name' => trim((string) $this->request->getPost('name')),
             'email' => $email,
             'password' => (string) $this->request->getPost('password'),
         ]);
@@ -99,11 +106,73 @@ class StoreOwnerController extends BaseController
             ]);
         }
 
-        $users->addToDefaultGroup($user);
+        $user->addGroup('owner');
         $user->activate();
         auth('session')->getAuthenticator()->login($user);
 
+        $ownerModel = new StoreOwnerModel();
+        $ownerModel->insert([
+            'name' => trim((string) $this->request->getPost('name')),
+            'username' => $username,
+            'email' => $email,
+            'password' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
+        ]);
+
         return redirect()->to('/dashboard')->with('success', 'Account created and signed in successfully.');
+    }
+
+    public function createCounter()
+    {
+        $user = auth()->user();
+        if ($user === null || (! $user->inGroup('owner') && ! $user->inGroup('admin') && ! $user->inGroup('superadmin'))) {
+            return redirect()->to('/counter')->with('error', 'Only store owners can create counter accounts.');
+        }
+
+        $rules = [
+            'name' => 'required|max_length[255]',
+            'username' => 'required|min_length[3]|max_length[30]',
+            'email' => 'required|valid_email|max_length[254]',
+            'password' => 'required|min_length[8]|max_length[255]',
+            'password_confirm' => 'required|matches[password]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $username = trim((string) $this->request->getPost('username'));
+        $email = strtolower(trim((string) $this->request->getPost('email')));
+        $users = new UserModel();
+
+        if ($users->findByCredentials(['username' => $username]) !== null || $users->findByCredentials(['email' => $email]) !== null) {
+            return redirect()->back()->withInput()->with('errors', [
+                'account' => 'That username or email address is already in use.',
+            ]);
+        }
+
+        $counter = $users->createNewUser([
+            'username' => $username,
+            'name' => trim((string) $this->request->getPost('name')),
+            'email' => $email,
+            'password' => (string) $this->request->getPost('password'),
+        ]);
+
+        try {
+            $users->save($counter);
+        } catch (ValidationException $exception) {
+            return redirect()->back()->withInput()->with('errors', $users->errors());
+        }
+
+        $counterId = (int) $users->getInsertID();
+        $counter = $counterId > 0 ? $users->findById($counterId) : null;
+        if ($counter === null) {
+            return redirect()->back()->with('error', 'The counter account could not be created.');
+        }
+
+        $counter->addGroup('counter');
+        $counter->activate();
+
+        return redirect()->back()->with('success', 'Counter account created successfully.');
     }
 
     public function logout()

@@ -11,5 +11,6 @@
     <?= $this->include('partial/storeOwner_navbar') ?>
     <?= $this->renderSection('content') ?>
     <?= $this->include('partial/storeOwner_footer') ?>
+    <script src="<?= base_url('js/password-visibility.js') ?>" defer></script>
 </body>
 </html>

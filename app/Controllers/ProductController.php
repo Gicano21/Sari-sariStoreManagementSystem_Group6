@@ -8,6 +8,10 @@ class ProductController extends BaseController
 {
     public function create()
     {
+        if (! $this->canManageInventory()) {
+            return redirect()->to('/counter')->with('error', 'Only store owners can manage inventory.');
+        }
+
         $model = new ProductModel();
         $data = $this->productData();
 
@@ -22,6 +26,10 @@ class ProductController extends BaseController
 
     public function update(int $productId)
     {
+        if (! $this->canManageInventory()) {
+            return redirect()->to('/counter')->with('error', 'Only store owners can manage inventory.');
+        }
+
         $model = new ProductModel();
         $data = $this->productData();
 
@@ -40,6 +48,10 @@ class ProductController extends BaseController
 
     public function delete(int $productId)
     {
+        if (! $this->canManageInventory()) {
+            return redirect()->to('/counter')->with('error', 'Only store owners can manage inventory.');
+        }
+
         $model = new ProductModel();
 
         if (! $model->find($productId)) {
@@ -63,5 +75,16 @@ class ProductController extends BaseController
             'unit_price' => $this->request->getPost('unit_price'),
             'stock_quantity' => $this->request->getPost('stock_quantity'),
         ];
+    }
+
+    private function canManageInventory(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && (
+            $user->inGroup('owner')
+            || $user->inGroup('admin')
+            || $user->inGroup('superadmin')
+        );
     }
 }

@@ -23,7 +23,7 @@ class AuthGroups extends ShieldAuthGroups
      * --------------------------------------------------------------------
      * The group that a newly registered user is added to.
      */
-    public string $defaultGroup = 'user';
+    public string $defaultGroup = 'owner';
 
     /**
      * --------------------------------------------------------------------
@@ -41,6 +41,14 @@ class AuthGroups extends ShieldAuthGroups
      * @see https://codeigniter4.github.io/shield/quick_start_guide/using_authorization/#change-available-groups for more info
      */
     public array $groups = [
+        'owner' => [
+            'title'       => 'Store Owner',
+            'description' => 'Manages inventory and counter accounts.',
+        ],
+        'counter' => [
+            'title'       => 'Counter',
+            'description' => 'Sells products at the store counter.',
+        ],
         'superadmin' => [
             'title'       => 'Super Admin',
             'description' => 'Complete control of the site.',
@@ -90,6 +98,11 @@ class AuthGroups extends ShieldAuthGroups
      * This defines group-level permissions.
      */
     public array $matrix = [
+        'owner' => [
+            'admin.access',
+            'users.create',
+        ],
+        'counter' => [],
         'superadmin' => [
             'admin.*',
             'users.*',

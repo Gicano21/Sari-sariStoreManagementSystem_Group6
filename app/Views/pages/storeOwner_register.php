@@ -35,15 +35,16 @@
         </div>
         <div class="mb-3">
             <label for="password">Password (at least 8 characters)</label>
-            <input class="form-control" id="password" name="password" type="password" minlength="8" maxlength="255" autocomplete="new-password" required>
+            <input class="form-control" id="password" name="password" type="password" data-password-toggle minlength="8" maxlength="255" autocomplete="new-password" required>
         </div>
         <div class="mb-3">
             <label for="password_confirm">Confirm password</label>
-            <input class="form-control" id="password_confirm" name="password_confirm" type="password" minlength="8" maxlength="255" autocomplete="new-password" required>
+            <input class="form-control" id="password_confirm" name="password_confirm" type="password" data-password-toggle minlength="8" maxlength="255" autocomplete="new-password" required>
         </div>
         <button class="btn btn-primary w-100 registration-submit" type="submit">Create account</button>
     </form>
     <a class="btn btn-light w-100 registration-back" href="<?= site_url('login') ?>">Back to sign in</a>
 </main>
+<script src="<?= base_url('js/password-visibility.js') ?>" defer></script>
 </body>
 </html>
