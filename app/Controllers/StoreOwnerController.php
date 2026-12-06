@@ -87,7 +87,7 @@ class StoreOwnerController extends BaseController
         ];
 
         if (! $this->validate($rules)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+            return redirect()->to('/dashboard/counters')->withInput()->with('errors', $this->validator->getErrors());
         }
 
         $username = trim((string) $this->request->getPost('username'));
@@ -158,7 +158,7 @@ class StoreOwnerController extends BaseController
         $users = new UserModel();
 
         if ($users->findByCredentials(['username' => $username]) !== null || $users->findByCredentials(['email' => $email]) !== null) {
-            return redirect()->back()->withInput()->with('errors', [
+            return redirect()->to('/dashboard/counters')->withInput()->with('errors', [
                 'account' => 'That username or email address is already in use.',
             ]);
         }
@@ -173,19 +173,19 @@ class StoreOwnerController extends BaseController
         try {
             $users->save($counter);
         } catch (ValidationException $exception) {
-            return redirect()->back()->withInput()->with('errors', $users->errors());
+            return redirect()->to('/dashboard/counters')->withInput()->with('errors', $users->errors());
         }
 
         $counterId = (int) $users->getInsertID();
         $counter = $counterId > 0 ? $users->findById($counterId) : null;
         if ($counter === null) {
-            return redirect()->back()->with('error', 'The counter account could not be created.');
+            return redirect()->to('/dashboard/counters')->with('error', 'The counter account could not be created.');
         }
 
         $counter->addGroup('counter');
         $counter->activate();
 
-        return redirect()->back()->with('success', 'Counter account created successfully.');
+        return redirect()->to('/dashboard/counters')->with('success', 'Counter account created successfully.');
     }
 
     public function logout()

@@ -21,7 +21,7 @@ class ProductController extends BaseController
 
         $model->insert($data);
 
-        return redirect()->to('/dashboard')->with('success', 'Product added successfully.');
+        return redirect()->to('/dashboard/products/new')->with('success', 'Product added successfully.');
     }
 
     public function update(int $productId)

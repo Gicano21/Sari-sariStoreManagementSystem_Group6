@@ -2,6 +2,16 @@
     <div class="brand">SARI-SARI STORE</div>
     <?php $currentUser = auth()->user(); ?>
     <?php if ($currentUser !== null): ?>
+        <nav class="primary-nav" aria-label="Main navigation">
+            <?php if ($currentUser->inGroup('owner') || $currentUser->inGroup('admin') || $currentUser->inGroup('superadmin')): ?>
+                <a class="nav-link" href="<?= site_url('dashboard') ?>">Inventory</a>
+                <a class="nav-link" href="<?= site_url('dashboard/products/new') ?>">Add product</a>
+                <a class="nav-link" href="<?= site_url('dashboard/counters') ?>">Counters</a>
+                <a class="nav-link" href="<?= site_url('dashboard/sales') ?>">Sales</a>
+            <?php elseif ($currentUser->inGroup('counter')): ?>
+                <a class="nav-link" href="<?= site_url('counter') ?>">Counter</a>
+            <?php endif ?>
+        </nav>
         <div class="account">
             <span>Welcome, <?= esc($currentUser->name ?: $currentUser->username) ?></span>
             <?php if ($currentUser->inGroup('counter')): ?>
